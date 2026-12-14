@@ -54,7 +54,7 @@ def ask_llm(messages):
 
 def get_card(page):
     card = page.locator("div").filter(has_text=TITLE).filter(
-        has=page.get_by_role("button", name="Check", exact=True)).last
+        has=page.get_by_role("button", name="Check", exact=True, include_hidden=True)).last
     card.wait_for(state="attached", timeout=60000)
     if not card.get_by_role("button", name="Check", exact=True).is_visible():
         card.get_by_text(TITLE).first.click()          # expand a collapsed card
