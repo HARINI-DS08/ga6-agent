@@ -16,7 +16,7 @@ concurrency:
   group: ga6-${{ inputs.test }}
 jobs:
   watch:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
