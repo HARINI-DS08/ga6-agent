@@ -63,7 +63,11 @@ def get_card(page):
 
 def open_exam(page):
     page.goto(URL, wait_until="domcontentloaded")
-    card = get_card(page)
+    try:
+        card = get_card(page)
+    except Exception:
+        log("PAGE SHOWS:", re.sub(r"\S+@\S+", "[email]", page.inner_text("body"))[:1500])
+        raise
     page.wait_for_timeout(3000)
     if EMAIL.lower() not in page.content().lower():
         raise SystemExit("NOT LOGGED IN: run login.py again and update the EXAM_STATE secret.")
