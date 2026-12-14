@@ -1,0 +1,42 @@
+name: ga6-agent
+on:
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Only test login, AI and publishing"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "17 * * * *"   # backup restart, hourly
+permissions:
+  contents: write
+  actions: write
+  pages: write
+concurrency:
+  group: ga6-${{ inputs.test }}
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright==1.55.0 && playwright install --with-deps chromium
+      - run: python agent.py
+        env:
+          EXAM_STATE: ${{ secrets.EXAM_STATE }}
+          EXAM_EMAIL: ${{ secrets.EXAM_EMAIL }}
+          AIPIPE_TOKEN: ${{ secrets.AIPIPE_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+          TEST: ${{ inputs.test }}
+      - name: Start the next shift
+        if: ${{ !inputs.test }}
+        run: |
+          git pull -q
+          [ -f answers/DONE ] || gh workflow run agent.yml --ref "$GITHUB_REF_NAME"
+        env:
+          GH_TOKEN: ${{ github.token }}
